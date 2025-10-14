@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Request.FSS</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <!-- หน้าล็อกอิน -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo-container">
+                    <img src="Logo.png" alt="คณะวิทยาศาสตร์การกีฬา มหาวิทยาลัยบูรพา" class="logo">
+                </div>
+                <h1>ระบบเบิกวัสดุ</h1>
+                <h2>คณะวิทยาศาสตร์การกีฬา มหาวิทยาลัยบูรพา</h2>
+            </div>
+            
+            <div class="user-type-selection">
+                <button class="user-type-btn" onclick="selectUserType(event, 'student')">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>สำหรับบุคลากร</span>
+                </button>
+                <button class="user-type-btn" onclick="selectUserType(event, 'staff')">
+                    <i class="fas fa-user-tie"></i>
+                    <span>สำหรับเจ้าหน้าที่</span>
+                </button>
+            </div>
+
+            <!-- ฟิลด์เลือกบุคลากร (แสดงเมื่อเลือกสำหรับบุคลากร) -->
+            <div id="staffSelectionGroup" class="staff-selection" style="display: none;">
+                <div class="form-group">
+                    <label for="staffSelectLogin">เลือกบุคลากร:</label>
+                    <select id="staffSelectLogin">
+                        <option value="">-- เลือกบุคลากร --</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.นฤพนธ์ วงศ์จตุรภัทร">ผู้ช่วยศาสตราจารย์ ดร.นฤพนธ์ วงศ์จตุรภัทร</option>
+                        <option value="รองศาสตราจารย์ ดร.ธนิดา จุลวนิชย์พงษ์">รองศาสตราจารย์ ดร.ธนิดา จุลวนิชย์พงษ์</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.สุกัญญา เจริญวัฒนะ">ผู้ช่วยศาสตราจารย์ ดร.สุกัญญา เจริญวัฒนะ</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร. อรวรีย์ อิงคเตชะ">ผู้ช่วยศาสตราจารย์ ดร. อรวรีย์ อิงคเตชะ</option>
+                        <option value="อาจารย์จิรภา น้าคณาคุปต์">อาจารย์จิรภา น้าคณาคุปต์</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.ฉัตรกมล สิงห์น้อย">ผู้ช่วยศาสตราจารย์ ดร.ฉัตรกมล สิงห์น้อย</option>
+                        <option value="อาจารย์ ดร. สมพร ส่งตระกูล">อาจารย์ ดร. สมพร ส่งตระกูล</option>
+                        <option value="อาจารย์ ดร. วัชชริน ผดุงรัชดากิจ">อาจารย์ ดร. วัชชริน ผดุงรัชดากิจ</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.นาคิน คำศรี">ผู้ช่วยศาสตราจารย์ ดร.นาคิน คำศรี</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.ไพโรจน์ สว่างไพร">ผู้ช่วยศาสตราจารย์ ดร.ไพโรจน์ สว่างไพร</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.พรพจน์ ไชยนอก">ผู้ช่วยศาสตราจารย์ ดร.พรพจน์ ไชยนอก</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.ปัญญา อินทเจริญ">ผู้ช่วยศาสตราจารย์ ดร.ปัญญา อินทเจริญ</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.อัตถสิทธิ์ ไชยณรงค์">ผู้ช่วยศาสตราจารย์ ดร.อัตถสิทธิ์ ไชยณรงค์</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.วิรัตน์ สนธิ์จันทร์">ผู้ช่วยศาสตราจารย์ ดร.วิรัตน์ สนธิ์จันทร์</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.กวีญา สินธารา">ผู้ช่วยศาสตราจารย์ ดร.กวีญา สินธารา</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.สราลี สนธิ์จันทร์">ผู้ช่วยศาสตราจารย์ ดร.สราลี สนธิ์จันทร์</option>
+                        <option value="ผู้ช่วยศาสตราจารย์ ดร.รังสฤษฎ์ จำเริญ">ผู้ช่วยศาสตราจารย์ ดร.รังสฤษฎ์ จำเริญ</option>
+                        <option value="อาจารย์ ดร.รดมยศ มาตเจือ">อาจารย์ ดร.รดมยศ มาตเจือ</option>
+                        <option value="อาจารย์ ดร.สราวุฒิ ทองศรีคำ">อาจารย์ ดร.สราวุฒิ ทองศรีคำ</option>
+                        <option value="อาจารย์ ดร.อาพรรณชนิต ศิริแพทย์">อาจารย์ ดร.อาพรรณชนิต ศิริแพทย์</option>
+                        <option value="อาจารย์ ดร.พิชยา นพกาล">อาจารย์ ดร.พิชยา นพกาล</option>
+                        <option value="อาจารย์ ดร.เสกข์ศักย์ ธิติศักดิ์">อาจารย์ ดร.เสกข์ศักย์ ธิติศักดิ์</option>
+                        <option value="นางสาวชนณิการณ์ นามชัยยา">นางสาวชนณิการณ์ นามชัยยา</option>
+                        <option value="นางนวลพร สุวรรณพิทักษ์">นางนวลพร สุวรรณพิทักษ์</option>
+                        <option value="นางนันทวรรณ บำรุงเอี่ยมปัญญา">นางนันทวรรณ บำรุงเอี่ยมปัญญา</option>
+                        <option value="นายเจษฎา รัตนวงษ์">นายเจษฎา รัตนวงษ์</option>
+                        <option value="นางสาวนิภาพร จั่นแพ">นางสาวนิภาพร จั่นแพ</option>
+                        <option value="นางพรรณปพร เผ่าจินดา">นางพรรณปพร เผ่าจินดา</option>
+                        <option value="นางสาววนิษา ศรีรอบรู้">นางสาววนิษา ศรีรอบรู้</option>
+                        <option value="นายอัฐพร โสวัตร์">นายอัฐพร โสวัตร์</option>
+                        <option value="นางสาวศศิประภา ลิ้มภัคดี">นางสาวศศิประภา ลิ้มภัคดี</option>
+                    </select>
+                </div>
+            </div>
+
+            <form id="loginForm" class="login-form" style="display: none;">
+                <div class="form-group" id="emailGroup" style="display: none;">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" placeholder="กรอก Email">
+                </div>
+                <div class="form-group" id="usernameGroup">
+                    <label for="username">ชื่อผู้ใช้:</label>
+                    <input type="text" id="username">
+                </div>
+                <div class="form-group" id="facultyGroup">
+                    <label for="faculty">คณะ:</label>
+                    <input type="text" id="faculty" value="คณะวิทยาศาสตร์การกีฬา" readonly>
+                </div>
+                <div class="form-group" id="adminPasswordGroup" style="display: none;">
+                    <label for="adminPassword">รหัสผ่าน:</label>
+                    <input type="password" id="adminPassword" placeholder="กรอกรหัสผ่าน">
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- หน้าสำหรับบุคลากร -->
+    <div id="studentPage" class="page">
+        <nav class="navbar">
+            <h2><i class="fas fa-user-graduate"></i> ระบบเบิกวัสดุ - บุคลากร</h2>
+            <div class="nav-actions">
+                <span id="studentName"></span>
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- ฟอร์มเบิกวัสดุ -->
+            <div class="section">
+                <h3><i class="fas fa-shopping-cart"></i> ขอเบิกวัสดุ</h3>
+                <form id="materialRequestForm" class="material-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="materialSelect">เลือกวัสดุ:</label>
+                            <select id="materialSelect" required>
+                                <option value="">-- เลือกวัสดุ --</option>
+                                <option value="คลิปหนีบกระดาษ">คลิปหนีบกระดาษ</option>
+                                <option value="หมุด">หมุด</option>
+                                <option value="คลิปดำ 2 ขา">คลิปดำ 2 ขา</option>
+                                <option value="หนังยาง">หนังยาง</option>
+                                <option value="ลูกแม็ก">ลูกแม็ก</option>
+                                <option value="กาวแท่ง">กาวแท่ง</option>
+                                <option value="กาวน้ำ">กาวน้ำ</option>
+                                <option value="สก๊อตเทป">สก๊อตเทป</option>
+                                <option value="เทปกาวใส">เทปกาวใส</option>
+                                <option value="เทปปิดผนึก">เทปปิดผนึก</option>
+                                <option value="กรรไกร">กรรไกร</option>
+                                <option value="ปากกา">ปากกา</option>
+                                <option value="ปากกาลบคำผิด">ปากกาลบคำผิด</option>
+                                <option value="ปากกาไฮต์ไลต์">ปากกาไฮต์ไลต์</option>
+                                <option value="แฟ้ม">แฟ้ม</option>
+                                <option value="กระดาษคาร์บอน">กระดาษคาร์บอน</option>
+                                <option value="ปากกาไวต์บอร์ด">ปากกาไวต์บอร์ด</option>
+                                <option value="โพสต์อิท">โพสต์อิท</option>
+                                <option value="เครื่องคิดเลข">เครื่องคิดเลข</option>
+                                <option value="แผ่นจดบันทึก">แผ่นจดบันทึก</option>
+                                <option value="แม็ก">แม็ก</option>
+                                <option value="ดินสอ">ดินสอ</option>
+                                <option value="ยางลบ">ยางลบ</option>
+                                <option value="ไวท์บอร์ด">ไวท์บอร์ด</option>
+                                <option value="กระดาษ A4">กระดาษ A4</option>
+                                <option value="หมึกปรินท์">หมึกปรินท์</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity">จำนวน:</label>
+                            <input type="number" id="quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="requestDate">วันที่ขอเบิก:</label>
+                            <input type="date" id="requestDate" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> ส่งคำขอเบิกวัสดุ
+                    </button>
+                </form>
+            </div>
+
+            <!-- รายการรออนุมัติ -->
+            <div class="section">
+                <h3><i class="fas fa-clock"></i> รายการรออนุมัติ</h3>
+                <div id="pendingRequests" class="requests-list">
+                    <!-- รายการจะถูกเพิ่มโดย JavaScript -->
+                </div>
+            </div>
+
+            <!-- หน้าสำเร็จ -->
+            <div id="successPage" class="success-page" style="display: none;">
+                <div class="success-content">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>ส่งคำขอเบิกวัสดุสำเร็จ!</h3>
+                    <p>คำขอของคุณถูกส่งไปยังเจ้าหน้าที่แล้ว กรุณารอการอนุมัติ</p>
+                    <button onclick="hideSuccessPage()" class="btn-primary">ตกลง</button>
+                </div>
+            </div>
+
+            <!-- หน้าติดต่อเจ้าหน้าที่ -->
+            <div id="contactPage" class="contact-page" style="display: none;">
+                <div class="contact-content">
+                    <h3><i class="fas fa-phone"></i> ติดต่อเจ้าหน้าที่</h3>
+                    <div class="staff-info">
+                        <h4>ข้อมูลเจ้าหน้าที่</h4>
+                        <p><strong>ชื่อ:</strong> นันทวรรณ</p>
+                        <p><strong>ตำแหน่ง:</strong> เจ้าหน้าที่วัสดุ</p>
+                        <p><strong>สถานที่:</strong> ชั้น 2 คณะวิทยาศาสตร์การกีฬา มหาวิทยาลัยบูรพา</p>
+                        <p><strong>อีเมล:</strong> nuntawun@go.buu.ac.th</p>
+                    </div>
+                    <div class="rejection-reason">
+                        <h4>หมายเหตุ:</h4>
+                        <p id="rejectionReason"></p>
+                    </div>
+                    <button onclick="hideContactPage()" class="btn-primary">ตกลง</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าสำหรับเจ้าหน้าที่ -->
+    <div id="staffPage" class="page">
+        <nav class="navbar">
+            <h2><i class="fas fa-user-tie"></i> ระบบจัดการเบิกวัสดุ - เจ้าหน้าที่</h2>
+            <div class="nav-actions">
+                <span id="staffEmail"></span>
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> ออกจากระบบ
+                </button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- จัดการวัสดุ -->
+            <div class="section">
+                <h3><i class="fas fa-boxes"></i> จัดการวัสดุ</h3>
+                
+                <!-- เพิ่มชนิดวัสดุใหม่ -->
+                <div class="add-material-section">
+                    <h4><i class="fas fa-plus-circle"></i> เพิ่มชนิดวัสดุใหม่</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newMaterialName">ชื่อวัสดุ:</label>
+                            <input type="text" id="newMaterialName" placeholder="กรอกชื่อวัสดุ">
+                        </div>
+                        <div class="form-group">
+                            <label for="newMaterialUnit">หน่วย:</label>
+                            <input type="text" id="newMaterialUnit" placeholder="เช่น ชิ้น, กล่อง, แพ็ค">
+                        </div>
+                        <div class="form-group">
+                            <label for="newMaterialQuantity">จำนวนเริ่มต้น:</label>
+                            <input type="number" id="newMaterialQuantity" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <button onclick="addNewMaterial()" class="btn btn-success">
+                                <i class="fas fa-plus"></i> เพิ่มวัสดุ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ตารางวัสดุ -->
+                <div class="materials-table-section">
+                    <h4><i class="fas fa-list"></i> ตารางวัสดุ</h4>
+                    <div class="table-container">
+                        <table class="materials-table">
+                            <thead>
+                                <tr>
+                                    <th>ชื่อวัสดุ</th>
+                                    <th>หน่วย</th>
+                                    <th>คงเหลือ</th>
+                                    <th>จัดการ</th>
+                                    <th>ลบวัสดุ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materialsTableBody">
+                                <!-- ข้อมูลวัสดุจะถูกเพิ่มโดย JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- สรุปรายการเบิกรายเดือน -->
+            <div class="section">
+                <h3><i class="fas fa-chart-bar"></i> สรุปรายการเบิกรายเดือน</h3>
+                <div class="monthly-controls">
+                    <div class="form-group">
+                        <label for="monthSelect">เลือกเดือน:</label>
+                        <select id="monthSelect" onchange="generateMonthlyReport()">
+                            <option value="01">มกราคม</option>
+                            <option value="02">กุมภาพันธ์</option>
+                            <option value="03">มีนาคม</option>
+                            <option value="04">เมษายน</option>
+                            <option value="05">พฤษภาคม</option>
+                            <option value="06">มิถุนายน</option>
+                            <option value="07">กรกฎาคม</option>
+                            <option value="08">สิงหาคม</option>
+                            <option value="09">กันยายน</option>
+                            <option value="10">ตุลาคม</option>
+                            <option value="11">พฤศจิกายน</option>
+                            <option value="12">ธันวาคม</option>
+                        </select>
+                    </div>
+                    <button onclick="clearMonthlyData()" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> ล้างข้อมูลเดือนนี้
+                    </button>
+                </div>
+                <div id="monthlyReport" class="monthly-report">
+                    <!-- รายงานจะถูกแสดงโดย JavaScript -->
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h3><i class="fas fa-tasks"></i> รายการขอเบิกวัสดุ</h3>
+                    <div class="section-actions">
+                        <button onclick="deleteAllRequests()" class="btn btn-danger" id="deleteAllBtn" style="display: none;">
+                            <i class="fas fa-trash-alt"></i> ลบรายการทั้งหมด
+                        </button>
+                    </div>
+                </div>
+                <div id="staffRequestsList" class="staff-requests-list">
+                    <!-- รายการจะถูกเพิ่มโดย JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts ต้องเรียงลำดับถูกต้อง -->
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
